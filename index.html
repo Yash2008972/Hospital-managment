@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediManage - Hospital Management </title>
+    <!-- Bootstrap 5.3 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #198754;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #0d6efd, #198754);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar {
+            background-color: #ffffff;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            height: calc(100vh - 56px);
+            position: fixed;
+            top: 56px;
+            left: 0;
+            z-index: 1000;
+            overflow-y: auto;
+            width: 260px;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            padding: 2rem;
+            min-height: calc(100vh - 56px);
+        }
+        
+        .nav-link {
+            color: #495057;
+            font-weight: 500;
+            border-radius: 8px;
+            margin: 4px 8px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: #e7f1ff;
+            color: #0d6efd;
+        }
+        
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: none;
+        }
+        
+        .stat-card {
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .table {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .modal-content {
+            border-radius: 16px;
+        }
+        
+        .btn-primary {
+            background-color: #0d6efd;
+            border: none;
+        }
+        
+        .btn-success {
+            background-color: #198754;
+            border: none;
+        }
+        
+        .header-gradient {
+            background: linear-gradient(90deg, #0d6efd, #198754);
+            color: white;
+        }
+        
+        .patient-row {
+            cursor: pointer;
+        }
+        
+        .toast-container {
+            z-index: 11000;
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                top: 0;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+        
+        .dashboard-chart {
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f9fa, #e9f0ff);
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0d6efd;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <!-- Logo -->
+            <a class="navbar-brand d-flex align-items-center fw-bold fs-3" href="#">
+                <i class="bi bi-hospital me-2 fs-2"></i>
+                MediManage
+            </a>
+            
+            <!-- Mobile toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-3">
+                        <span class="badge bg-light text-dark d-flex align-items-center gap-1 py-2 px-3 rounded-pill">
+                            <i class="bi bi-person-circle"></i>
+                            Dr. Yash Chadotra                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <button onclick="logout()" class="btn btn-light btn-sm d-flex align-items-center gap-2">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+                        </button>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <div class="dropdown">
+                            <button class="btn btn-light rounded-circle p-2" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-bell fs-5"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#">New appointment at 3:00 PM</a></li>
+                                <li><a class="dropdown-item" href="#">Lab report ready for patient #1024</a></li>
+                                <li><a class="dropdown-item" href="#">Medicine stock low</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <div class="sidebar py-4 px-3">
+            <ul class="nav flex-column" id="sidebar-nav">
+                <li class="nav-item">
+                    <a onclick="navigateTo('dashboard')" class="nav-link active d-flex align-items-center gap-3" id="nav-dashboard">
+                        <i class="bi bi-speedometer2 fs-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="navigateTo('patients')" class="nav-link d-flex align-items-center gap-3" id="nav-patients">
+                        <i class="bi bi-people fs-5"></i>
+                        <span>Patients</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="navigateTo('doctors')" class="nav-link d-flex align-items-center gap-3" id="nav-doctors">
+                        <i class="bi bi-person-badge fs-5"></i>
+                        <span>Doctors</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="navigateTo('appointments')" class="nav-link d-flex align-items-center gap-3" id="nav-appointments">
+                        <i class="bi bi-calendar-check fs-5"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="navigateTo('billing')" class="nav-link d-flex align-items-center gap-3" id="nav-billing">
+                        <i class="bi bi-receipt fs-5"></i>
+                        <span>Billing &amp; Invoices</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a onclick="navigateTo('pharmacy')" class="nav-link d-flex align-items-center gap-3" id="nav-pharmacy">
+                        <i class="bi bi-capsule fs-5"></i>
+                        <span>Pharmacy</span>
+                    </a>
+                </li>
+                <li class="nav-item mt-4">
+                    <hr class="mx-3">
+                </li>
+                <li class="nav-item">
+                    <a onclick="navigateTo('reports')" class="nav-link d-flex align-items-center gap-3" id="nav-reports">
+                        <i class="bi bi-graph-up fs-5"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item mt-auto pt-4 px-3">
+                    <div class="bg-light rounded-3 p-3 text-center small">
+                        <i class="bi bi-hospital me-1"></i>
+                        <strong>VitaCare Hospital</strong><br>
+                        Mumbai, Maharashtra
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content flex-grow-1">
+            
+            <!-- DASHBOARD SECTION -->
+            <div id="dashboard-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h2 fw-bold text-primary">Good afternoon, Dr. Yash 👋</h1>
+                    <div class="text-muted" id="current-date"></div>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-5">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stat-card h-100 border-0 bg-white p-4">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted mb-1">Total Patients</h6>
+                                    <h2 class="fw-bold mb-0" id="total-patients">1,284</h2>
+                                </div>
+                                <i class="bi bi-people-fill text-primary fs-1"></i>
+                            </div>
+                            <div class="mt-3 text-success small">
+                                <i class="bi bi-arrow-up"></i> +24 today
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stat-card h-100 border-0 bg-white p-4">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted mb-1">Doctors On Duty</h6>
+                                    <h2 class="fw-bold mb-0" id="total-doctors">42</h2>
+                                </div>
+                                <i class="bi bi-person-badge-fill text-success fs-1"></i>
+                            </div>
+                            <div class="mt-3 text-success small">
+                                <i class="bi bi-arrow-up"></i> 3 available now
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stat-card h-100 border-0 bg-white p-4">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted mb-1">Appointments Today</h6>
+                                    <h2 class="fw-bold mb-0" id="today-appointments">18</h2>
+                                </div>
+                                <i class="bi bi-calendar-check-fill text-warning fs-1"></i>
+                            </div>
+                            <div class="mt-3 text-danger small">
+                                <i class="bi bi-arrow-down"></i> 2 cancelled
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card stat-card h-100 border-0 bg-white p-4">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-muted mb-1">Today's Revenue</h6>
+                                    <h2 class="fw-bold mb-0" id="today-revenue">₹1,84,750</h2>
+                                </div>
+                                <i class="bi bi-currency-rupee text-success fs-1"></i>
+                            </div>
+                            <div class="mt-3 text-success small">
+                                <i class="bi bi-arrow-up"></i> 12% from yesterday
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <!-- Recent Appointments -->
+                    <div class="col-lg-7">
+                        <div class="card mb-4">
+                            <div class="card-header header-gradient border-0 py-3">
+                                <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Today's Appointments</h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0" id="dashboard-appointments-table">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Time</th>
+                                                <th>Patient</th>
+                                                <th>Doctor</th>
+                                                <th>Department</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dashboard-appointments-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions & Mini Chart -->
+                    <div class="col-lg-5">
+                        <div class="card h-100">
+                            <div class="card-header header-gradient border-0 py-3">
+                                <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-3">
+                                    <button onclick="navigateTo('patients'); showAddPatientModal()" class="btn btn-primary btn-lg d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-plus-circle me-2"></i>Register New Patient</span>
+                                        <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                    <button onclick="navigateTo('appointments'); showBookAppointmentModal()" class="btn btn-success btn-lg d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-calendar-plus me-2"></i>Book Appointment</span>
+                                        <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                    <button onclick="navigateTo('billing')" class="btn btn-outline-primary btn-lg d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-receipt-cutoff me-2"></i>Generate Invoice</span>
+                                        <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="mt-4 dashboard-chart" id="mini-chart">
+                                    <div class="text-center">
+                                        <h6 class="mb-3">Occupancy Rate (This Week)</h6>
+                                        <div class="d-flex justify-content-center gap-4">
+                                            <div class="text-center">
+                                                <div class="fw-bold fs-3 text-primary">87%</div>
+                                                <small class="text-muted">Beds</small>
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="fw-bold fs-3 text-success">94%</div>
+                                                <small class="text-muted">OT</small>
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="fw-bold fs-3 text-warning">76%</div>
+                                                <small class="text-muted">ICU</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PATIENTS SECTION -->
+            <div id="patients-section" class="d-none">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h2 fw-bold">Patients Management</h1>
+                    <div class="d-flex gap-2">
+                        <input type="text" id="patient-search" placeholder="Search patients..." class="form-control w-300px" onkeyup="if(event.key==='Enter') searchPatients()">
+                        <button onclick="searchPatients()" class="btn btn-primary"><i class="bi bi-search"></i></button>
+                        <button onclick="showAddPatientModal()" class="btn btn-success">
+                            <i class="bi bi-plus-circle me-1"></i> Add New Patient
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0" id="patients-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient Name</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Contact</th>
+                                    <th>Condition</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DOCTORS SECTION -->
+            <div id="doctors-section" class="d-none">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h2 fw-bold">Doctors Management</h1>
+                    <button onclick="showAddDoctorModal()" class="btn btn-success">
+                        <i class="bi bi-plus-circle me-1"></i> Add New Doctor
+                    </button>
+                </div>
+                
+                <div class="row g-4" id="doctors-grid"></div>
+            </div>
+            
+            <!-- APPOINTMENTS SECTION -->
+            <div id="appointments-section" class="d-none">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h2 fw-bold">Appointments</h1>
+                    <button onclick="showBookAppointmentModal()" class="btn btn-success">
+                        <i class="bi bi-calendar-plus me-1"></i> Book New Appointment
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0" id="appointments-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date &amp; Time</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- BILLING SECTION -->
+            <div id="billing-section" class="d-none">
+                <h1 class="h2 fw-bold mb-4">Billing &amp; Invoices</h1>
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header">Create New Invoice</div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Select Patient</label>
+                                    <select id="billing-patient-select" class="form-select"></select>
+                                </div>
+                                
+                                <h6 class="mb-3">Services</h6>
+                                <div id="services-list" class="mb-4">
+                                    <!-- Populated by JS -->
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" id="custom-amount" class="form-control" placeholder="Custom amount">
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <button onclick="addCustomService()" class="btn btn-outline-primary w-100">Add Custom Service</button>
+                                    </div>
+                                </div>
+                                
+                                <hr>
+                                <div class="d-flex justify-content-between fs-4 fw-bold">
+                                    <span>Total Amount</span>
+                                    <span id="total-bill-amount">₹0</span>
+                                </div>
+                            </div>
+                            <div class="card-footer d-flex gap-2">
+                                <button onclick="generateInvoice()" class="btn btn-primary flex-grow-1">Generate Invoice</button>
+                                <button onclick="clearBilling()" class="btn btn-outline-secondary">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Invoice Preview -->
+                    <div class="col-lg-4">
+                        <div class="card h-100" id="invoice-preview-card" style="display: none;">
+                            <div class="card-header header-gradient text-white">Invoice Preview</div>
+                            <div class="card-body" id="invoice-preview-body"></div>
+                            <div class="card-footer">
+                                <button onclick="printInvoice()" class="btn btn-success w-100"><i class="bi bi-printer me-2"></i>Print Invoice</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHARMACY SECTION -->
+            <div id="pharmacy-section" class="d-none">
+                <h1 class="h2 fw-bold mb-4">Pharmacy Inventory</h1>
+                <div class="row g-4" id="pharmacy-grid"></div>
+                <button onclick="restockMedicine()" class="btn btn-success mt-4">Restock Selected Items</button>
+            </div>
+            
+            <!-- REPORTS SECTION -->
+            <div id="reports-section" class="d-none">
+                <h1 class="h2 fw-bold mb-4">Hospital Reports</h1>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Patient Admission Trend (Last 30 Days)</h5>
+                                <div class="dashboard-chart mt-3">📈 142 new admissions</div>
+                                <p class="text-center text-success mt-2">↑ 18% from last month</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Department-wise Revenue</h5>
+                                <ul class="list-group list-group-flush" id="revenue-list">
+                                    <!-- JS populated -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ADD PATIENT MODAL -->
+    <div class="modal fade" id="addPatientModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header header-gradient text-white">
+                    <h5 class="modal-title">Register New Patient</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="patient-form">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="patient-name" class="form-control" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Age</label>
+                                <input type="number" id="patient-age" class="form-control" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Gender</label>
+                                <select id="patient-gender" class="form-select">
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contact Number</label>
+                            <input type="tel" id="patient-contact" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="patient-email" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Medical Condition / Reason</label>
+                            <textarea id="patient-condition" class="form-control" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button onclick="savePatient()" class="btn btn-success">Save Patient</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ADD DOCTOR MODAL -->
+    <div class="modal fade" id="addDoctorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header header-gradient text-white">
+                    <h5 class="modal-title">Add New Doctor</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Doctor Name</label>
+                        <input type="text" id="doctor-name" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Specialty</label>
+                        <select id="doctor-specialty" class="form-select">
+                            <option>Cardiology</option>
+                            <option>Neurology</option>
+                            <option>Orthopedics</option>
+                            <option>Pediatrics</option>
+                            <option>General Medicine</option>
+                            <option>Gynecology</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contact</label>
+                        <input type="tel" id="doctor-contact" class="form-control">
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="doctor-available" checked>
+                        <label class="form-check-label" for="doctor-available">Available for appointments</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button onclick="saveDoctor()" class="btn btn-success">Add Doctor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BOOK APPOINTMENT MODAL -->
+    <div class="modal fade" id="bookAppointmentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header header-gradient text-white">
+                    <h5 class="modal-title">Book Appointment</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Patient</label>
+                        <select id="appointment-patient" class="form-select"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Doctor</label>
+                        <select id="appointment-doctor" class="form-select"></select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="appointment-date" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Time</label>
+                            <input type="time" id="appointment-time" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reason / Symptoms</label>
+                        <textarea id="appointment-reason" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button onclick="saveAppointment()" class="btn btn-success">Confirm Appointment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Patient Detail Modal -->
+    <div class="modal fade" id="patientDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header header-gradient text-white">
+                    <h5 class="modal-title" id="detail-name"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detail-body"></div>
+                <div class="modal-footer">
+                    <button onclick="deletePatient()" class="btn btn-danger">Delete Patient</button>
+                    <button data-bs-dismiss="modal" class="btn btn-secondary">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        // ====================== GLOBAL DATA ======================
+        let patients = [
+            { id: 1001, name: "Aarav Patel", age: 34, gender: "Male", contact: "9876543210", email: "aarav@example.com", condition: "Hypertension" },
+            { id: 1002, name: "Priya Sharma", age: 28, gender: "Female", contact: "9123456789", email: "priya@example.com", condition: "Diabetes Type 2" },
+            { id: 1003, name: "Rahul Verma", age: 45, gender: "Male", contact: "9988776655", email: "", condition: "Fractured Leg" },
+            { id: 1004, name: "Neha Gupta", age: 19, gender: "Female", contact: "8765432109", email: "neha@gmail.com", condition: "Pregnancy Checkup" }
+        ];
+        
+        let doctors = [
+            { id: 1, name: "Dr. Rajesh Sharma", specialty: "Cardiology", contact: "9988776655", available: true },
+            { id: 2, name: "Dr. Anjali Mehta", specialty: "Neurology", contact: "9123456789", available: true },
+            { id: 3, name: "Dr. Vikram Rao", specialty: "Orthopedics", contact: "9876543210", available: false },
+            { id: 4, name: "Dr. Sunita Reddy", specialty: "Pediatrics", contact: "8765432109", available: true }
+        ];
+        
+        let appointments = [
+            { id: 501, date: "2026-03-26", time: "09:30", patient: "Aarav Patel", doctor: "Dr. Rajesh Sharma", dept: "Cardiology", status: "Confirmed" },
+            { id: 502, date: "2026-03-26", time: "10:15", patient: "Priya Sharma", doctor: "Dr. Anjali Mehta", dept: "Neurology", status: "Confirmed" },
+            { id: 503, date: "2026-03-26", time: "11:00", patient: "Rahul Verma", doctor: "Dr. Vikram Rao", dept: "Orthopedics", status: "Pending" }
+        ];
+        
+        let pharmacyItems = [
+            { id: 1, name: "Paracetamol 500mg", stock: 245, price: 12 },
+            { id: 2, name: "Amoxicillin 250mg", stock: 87, price: 45 },
+            { id: 3, name: "Insulin Vial", stock: 34, price: 320 },
+            { id: 4, name: "Aspirin 75mg", stock: 312, price: 8 }
+        ];
+        
+        let services = [
+            { name: "Consultation Fee", price: 800 },
+            { name: "Blood Test (CBC)", price: 450 },
+            { name: "X-Ray Chest", price: 1200 },
+            { name: "ECG", price: 600 },
+            { name: "Ultrasound", price: 1800 },
+            { name: "MRI Scan", price: 8500 }
+        ];
+        
+        let currentPatientId = null; // for detail modal
+        let billingServicesSelected = [];
+        
+        // ====================== HELPER FUNCTIONS ======================
+        function showToast(message, type = "success") {
+            const toastHTML = `
+                <div class="toast align-items-center text-white bg-${type === 'success' ? 'success' : type === 'danger' ? 'danger' : 'primary'}" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">${message}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>`;
+            const container = document.getElementById('toast-container');
+            container.innerHTML += toastHTML;
+            const toastEl = container.lastElementChild;
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+            setTimeout(() => toastEl.remove(), 4000);
+        }
+        
+        function formatDate() {
+            const date = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-IN', options);
+        }
+        
+        function navigateTo(section) {
+            // Hide all sections
+            document.querySelectorAll('.main-content > div').forEach(div => {
+                if (div.id.endsWith('-section')) div.classList.add('d-none');
+            });
+            
+            // Show selected
+            const target = document.getElementById(section + '-section');
+            if (target) target.classList.remove('d-none');
+            
+            // Update active nav
+            document.querySelectorAll('#sidebar-nav a').forEach(link => link.classList.remove('active'));
+            const activeLink = document.getElementById('nav-' + section);
+            if (activeLink) activeLink.classList.add('active');
+            
+            // Render content if needed
+            if (section === 'patients') renderPatientsTable();
+            else if (section === 'doctors') renderDoctors();
+            else if (section === 'appointments') renderAppointmentsTable();
+            else if (section === 'dashboard') renderDashboardAppointments();
+            else if (section === 'pharmacy') renderPharmacy();
+            else if (section === 'reports') renderReports();
+        }
+        
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('Logged out successfully!', 'primary');
+                setTimeout(() => location.reload(), 1200);
+            }
+        }
+        
+        // ====================== DASHBOARD ======================
+        function renderDashboardAppointments() {
+            const tbody = document.getElementById('dashboard-appointments-body');
+            tbody.innerHTML = '';
+            
+            const todayApps = appointments.filter(a => a.date === "2026-03-26");
+            
+            if (todayApps.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No appointments scheduled for today</td></tr>`;
+                return;
+            }
+            
+            todayApps.forEach(app => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${app.time}</td>
+                    <td><strong>${app.patient}</strong></td>
+                    <td>${app.doctor}</td>
+                    <td>${app.dept}</td>
+                    <td><span class="badge bg-${app.status === 'Confirmed' ? 'success' : 'warning'}">${app.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Update stats
+            document.getElementById('total-patients').textContent = patients.length + 1280;
+            document.getElementById('total-doctors').textContent = doctors.length + 38;
+            document.getElementById('today-appointments').textContent = todayApps.length + 15;
+            document.getElementById('today-revenue').textContent = '₹' + (todayApps.length * 8500 + 120000).toLocaleString('en-IN');
+        }
+        
+        // ====================== PATIENTS ======================
+        function renderPatientsTable(filteredPatients = null) {
+            const tbody = document.getElementById('patients-table-body');
+            tbody.innerHTML = '';
+            
+            const data = filteredPatients || patients;
+            
+            data.forEach(patient => {
+                const row = document.createElement('tr');
+                row.className = 'patient-row';
+                row.innerHTML = `
+                    <td><strong>#${patient.id}</strong></td>
+                    <td>${patient.name}</td>
+                    <td>${patient.age}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.contact}</td>
+                    <td><span class="badge bg-info">${patient.condition}</span></td>
+                    <td>
+                        <button onclick="viewPatient(${patient.id}); event.stopImmediatePropagation();" class="btn btn-sm btn-outline-primary me-1">View</button>
+                        <button onclick="deletePatientFromTable(${patient.id}); event.stopImmediatePropagation();" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </td>
+                `;
+                row.addEventListener('click', () => viewPatient(patient.id));
+                tbody.appendChild(row);
+            });
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4">No patients found</td></tr>`;
+            }
+        }
+        
+        function showAddPatientModal() {
+            document.getElementById('patient-form').reset();
+            new bootstrap.Modal(document.getElementById('addPatientModal')).show();
+        }
+        
+        function savePatient() {
+            const name = document.getElementById('patient-name').value.trim();
+            const age = parseInt(document.getElementById('patient-age').value);
+            const gender = document.getElementById('patient-gender').value;
+            const contact = document.getElementById('patient-contact').value.trim();
+            const email = document.getElementById('patient-email').value.trim();
+            const condition = document.getElementById('patient-condition').value.trim() || "Routine Checkup";
+            
+            if (!name || !age || !contact) {
+                showToast("Please fill all required fields", "danger");
+                return;
+            }
+            
+            const newPatient = {
+                id: Math.floor(1000 + Math.random() * 9000),
+                name: name,
+                age: age,
+                gender: gender,
+                contact: contact,
+                email: email,
+                condition: condition
+            };
+            
+            patients.unshift(newPatient);
+            renderPatientsTable();
+            bootstrap.Modal.getInstance(document.getElementById('addPatientModal')).hide();
+            showToast(`Patient ${name} registered successfully!`, 'success');
+            
+            // Update dashboard count
+            if (!document.getElementById('dashboard-section').classList.contains('d-none')) {
+                renderDashboardAppointments();
+            }
+        }
+        
+        function viewPatient(id) {
+            currentPatientId = id;
+            const patient = patients.find(p => p.id === id);
+            if (!patient) return;
+            
+            document.getElementById('detail-name').innerHTML = `${patient.name} <small class="text-white">#${patient.id}</small>`;
+            
+            const bodyHTML = `
+                <div class="row">
+                    <div class="col-6"><strong>Age:</strong> ${patient.age}</div>
+                    <div class="col-6"><strong>Gender:</strong> ${patient.gender}</div>
+                    <div class="col-12 mt-3"><strong>Contact:</strong> ${patient.contact}</div>
+                    ${patient.email ? `<div class="col-12 mt-2"><strong>Email:</strong> ${patient.email}</div>` : ''}
+                    <div class="col-12 mt-3"><strong>Condition:</strong> ${patient.condition}</div>
+                    <div class="col-12 mt-4">
+                        <div class="alert alert-info">Last visit: 10 Mar 2026</div>
+                    </div>
+                </div>`;
+            
+            document.getElementById('detail-body').innerHTML = bodyHTML;
+            new bootstrap.Modal(document.getElementById('patientDetailModal')).show();
+        }
+        
+        function deletePatient() {
+            if (!currentPatientId) return;
+            if (!confirm("Delete this patient permanently?")) return;
+            
+            patients = patients.filter(p => p.id !== currentPatientId);
+            bootstrap.Modal.getInstance(document.getElementById('patientDetailModal')).hide();
+            renderPatientsTable();
+            showToast("Patient record deleted", "danger");
+            currentPatientId = null;
+        }
+        
+        function deletePatientFromTable(id) {
+            if (confirm("Delete this patient?")) {
+                patients = patients.filter(p => p.id !== id);
+                renderPatientsTable();
+                showToast("Patient deleted", "danger");
+            }
+        }
+        
+        function searchPatients() {
+            const query = document.getElementById('patient-search').value.toLowerCase().trim();
+            if (!query) {
+                renderPatientsTable();
+                return;
+            }
+            const filtered = patients.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.contact.includes(query) ||
+                p.condition.toLowerCase().includes(query)
+            );
+            renderPatientsTable(filtered);
+        }
+        
+        // ====================== DOCTORS ======================
+        function renderDoctors() {
+            const container = document.getElementById('doctors-grid');
+            container.innerHTML = '';
+            
+            doctors.forEach(doctor => {
+                const cardHTML = `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-person-circle fs-1 text-primary mb-3"></i>
+                            <h5>${doctor.name}</h5>
+                            <p class="text-muted">${doctor.specialty}</p>
+                            <span class="badge bg-${doctor.available ? 'success' : 'secondary'}">${doctor.available ? 'Available' : 'Not Available'}</span>
+                            <p class="mt-3 mb-1"><i class="bi bi-telephone"></i> ${doctor.contact}</p>
+                        </div>
+                        <div class="card-footer text-center">
+                            <button onclick="bookWithDoctor(${doctor.id})" class="btn btn-sm btn-outline-success">Book Appointment</button>
+                        </div>
+                    </div>
+                </div>`;
+                container.innerHTML += cardHTML;
+            });
+        }
+        
+        function showAddDoctorModal() {
+            document.getElementById('doctor-name').value = '';
+            document.getElementById('doctor-contact').value = '';
+            new bootstrap.Modal(document.getElementById('addDoctorModal')).show();
+        }
+        
+        function saveDoctor() {
+            const name = document.getElementById('doctor-name').value.trim();
+            const specialty = document.getElementById('doctor-specialty').value;
+            const contact = document.getElementById('doctor-contact').value.trim();
+            
+            if (!name) {
+                showToast("Doctor name is required", "danger");
+                return;
+            }
+            
+            const newDoctor = {
+                id: doctors.length + 10,
+                name: name,
+                specialty: specialty,
+                contact: contact || "Not provided",
+                available: document.getElementById('doctor-available').checked
+            };
+            
+            doctors.push(newDoctor);
+            bootstrap.Modal.getInstance(document.getElementById('addDoctorModal')).hide();
+            renderDoctors();
+            showToast(`${name} added as doctor`, 'success');
+        }
+        
+        function bookWithDoctor(doctorId) {
+            navigateTo('appointments');
+            const doctor = doctors.find(d => d.id === doctorId);
+            if (doctor) {
+                showBookAppointmentModal(doctor.name);
+            }
+        }
+        
+        // ====================== APPOINTMENTS ======================
+        function renderAppointmentsTable() {
+            const tbody = document.getElementById('appointments-table-body');
+            tbody.innerHTML = '';
+            
+            appointments.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+            
+            appointments.forEach((app, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${app.date}</strong><br><small>${app.time}</small></td>
+                    <td>${app.patient}</td>
+                    <td>${app.doctor}</td>
+                    <td>${app.dept}</td>
+                    <td><span class="badge bg-${app.status === 'Confirmed' ? 'success' : 'warning'}">${app.status}</span></td>
+                    <td>
+                        <button onclick="cancelAppointment(${index});" class="btn btn-sm btn-outline-danger">Cancel</button>
+                    </td>`;
+                tbody.appendChild(row);
+            });
+            
+            if (appointments.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No appointments yet</td></tr>`;
+            }
+        }
+        
+        function showBookAppointmentModal(preSelectedDoctor = null) {
+            // Populate patients dropdown
+            const patientSelect = document.getElementById('appointment-patient');
+            patientSelect.innerHTML = '<option value="">-- Select Patient --</option>';
+            patients.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.name;
+                opt.textContent = `${p.name} (#${p.id})`;
+                patientSelect.appendChild(opt);
+            });
+            
+            // Populate doctors dropdown
+            const doctorSelect = document.getElementById('appointment-doctor');
+            doctorSelect.innerHTML = '<option value="">-- Select Doctor --</option>';
+            doctors.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.name;
+                opt.textContent = `${d.name} - ${d.specialty}`;
+                if (preSelectedDoctor && d.name === preSelectedDoctor) opt.selected = true;
+                doctorSelect.appendChild(opt);
+            });
+            
+            // Set today as default date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('appointment-date').value = "2026-03-27"; // demo future date
+            
+            new bootstrap.Modal(document.getElementById('bookAppointmentModal')).show();
+        }
+        
+        function saveAppointment() {
+            const patientName = document.getElementById('appointment-patient').value;
+            const doctorName = document.getElementById('appointment-doctor').value;
+            const date = document.getElementById('appointment-date').value;
+            const time = document.getElementById('appointment-time').value;
+            const reason = document.getElementById('appointment-reason').value || "Routine check-up";
+            
+            if (!patientName || !doctorName || !date || !time) {
+                showToast("Please fill all fields", "danger");
+                return;
+            }
+            
+            const doctor = doctors.find(d => d.name === doctorName);
+            
+            const newAppointment = {
+                id: 500 + appointments.length + 1,
+                date: date,
+                time: time,
+                patient: patientName,
+                doctor: doctorName,
+                dept: doctor ? doctor.specialty : "General",
+                status: "Confirmed"
+            };
+            
+            appointments.unshift(newAppointment);
+            bootstrap.Modal.getInstance(document.getElementById('bookAppointmentModal')).hide();
+            
+            renderAppointmentsTable();
+            if (!document.getElementById('dashboard-section').classList.contains('d-none')) {
+                renderDashboardAppointments();
+            }
+            
+            showToast(`Appointment booked for ${patientName} with ${doctorName}`, 'success');
+        }
+        
+        function cancelAppointment(index) {
+            if (confirm("Cancel this appointment?")) {
+                appointments.splice(index, 1);
+                renderAppointmentsTable();
+                showToast("Appointment cancelled", "danger");
+            }
+        }
+        
+        // ====================== BILLING ======================
+        function renderServicesList() {
+            const container = document.getElementById('services-list');
+            container.innerHTML = '';
+            
+            services.forEach((service, index) => {
+                const div = document.createElement('div');
+                div.className = "d-flex justify-content-between align-items-center mb-2 border-bottom pb-2";
+                div.innerHTML = `
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input service-checkbox" data-index="${index}" onchange="calculateBill()">
+                        <label class="form-check-label">${service.name}</label>
+                    </div>
+                    <div class="fw-bold">₹${service.price}</div>`;
+                container.appendChild(div);
+            });
+        }
+        
+        function calculateBill() {
+            let total = 0;
+            billingServicesSelected = [];
+            
+            const checkboxes = document.querySelectorAll('.service-checkbox');
+            checkboxes.forEach((cb, i) => {
+                if (cb.checked) {
+                    const service = services[i];
+                    total += service.price;
+                    billingServicesSelected.push(service);
+                }
+            });
+            
+            // Add custom amount if any
+            const custom = parseFloat(document.getElementById('custom-amount').value) || 0;
+            if (custom > 0) {
+                total += custom;
+                billingServicesSelected.push({ name: "Custom Service", price: custom });
+            }
+            
+            document.getElementById('total-bill-amount').innerHTML = `₹<span class="text-success">${total.toLocaleString('en-IN')}</span>`;
+        }
+        
+        function addCustomService() {
+            calculateBill();
+            showToast("Custom amount added to bill", "success");
+        }
+        
+        function generateInvoice() {
+            const patientSelect = document.getElementById('billing-patient-select');
+            if (!patientSelect.value) {
+                showToast("Please select a patient", "danger");
+                return;
+            }
+            
+            const patientName = patientSelect.options[patientSelect.selectedIndex].text;
+            const total = parseFloat(document.getElementById('total-bill-amount').textContent.replace(/[^0-9]/g, '')) || 0;
+            
+            if (total === 0) {
+                showToast("Please add at least one service", "danger");
+                return;
+            }
+            
+            const previewHTML = `
+                <div class="border p-4 rounded-3 bg-light">
+                    <div class="d-flex justify-content-between mb-4">
+                        <div>
+                            <h4 class="fw-bold text-primary">MediManage Hospital</h4>
+                            <small>Mumbai, Maharashtra • GSTIN: 27AAECP1234B1Z5</small>
+                        </div>
+                        <div class="text-end">
+                            <h6>Invoice #INV-${Math.floor(10000 + Math.random() * 90000)}</h6>
+                            <small>${new Date().toLocaleDateString('en-IN')}</small>
+                        </div>
+                    </div>
+                    <p><strong>Patient:</strong> ${patientName}</p>
+                    <table class="table table-sm">
+                        <thead><tr><th>Service</th><th class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                            ${billingServicesSelected.map(s => `<tr><td>${s.name}</td><td class="text-end">₹${s.price}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                    <div class="d-flex justify-content-between fs-4 border-top pt-3">
+                        <strong>Total Payable</strong>
+                        <strong>₹${total.toLocaleString('en-IN')}</strong>
+                    </div>
+                    <div class="text-center text-muted mt-4">Thank you for choosing MediManage!</div>
+                </div>`;
+            
+            document.getElementById('invoice-preview-body').innerHTML = previewHTML;
+            document.getElementById('invoice-preview-card').style.display = 'block';
+            
+            showToast("Invoice generated successfully!", "success");
+        }
+        
+        function printInvoice() {
+            const printContents = document.getElementById('invoice-preview-body').innerHTML;
+            const originalContents = document.body.innerHTML;
+            
+            document.body.innerHTML = `
+                <div style="max-width: 800px; margin: 40px auto; padding: 30px; font-family: Arial;">
+                    ${printContents}
+                </div>`;
+            
+            window.print();
+            window.location.reload(); // restore original
+        }
+        
+        function clearBilling() {
+            billingServicesSelected = [];
+            document.getElementById('invoice-preview-card').style.display = 'none';
+            document.querySelectorAll('.service-checkbox').forEach(cb => cb.checked = false);
+            document.getElementById('custom-amount').value = '';
+            document.getElementById('total-bill-amount').innerHTML = '₹0';
+            showToast("Billing form cleared", "primary");
+        }
+        
+        // ====================== PHARMACY ======================
+        function renderPharmacy() {
+            const container = document.getElementById('pharmacy-grid');
+            container.innerHTML = '';
+            
+            pharmacyItems.forEach(item => {
+                const html = `
+                <div class="col-md-6 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${item.name}</h5>
+                            <p class="text-muted">Stock: <span class="fw-bold text-${item.stock < 50 ? 'danger' : 'success'}">${item.stock}</span></p>
+                            <p>₹${item.price} per unit</p>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="pharm-${item.id}">
+                                <label class="form-check-label" for="pharm-${item.id}">Select for restock</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+                container.innerHTML += html;
+            });
+        }
+        
+        function restockMedicine() {
+            const checked = document.querySelectorAll('#pharmacy-grid input[type="checkbox"]:checked');
+            if (checked.length === 0) {
+                showToast("Select at least one medicine", "danger");
+                return;
+            }
+            
+            checked.forEach(cb => {
+                const id = parseInt(cb.id.split('-')[1]);
+                const item = pharmacyItems.find(i => i.id === id);
+                if (item) item.stock += 100;
+            });
+            
+            renderPharmacy();
+            showToast("Selected medicines restocked (+100 units each)", "success");
+        }
+        
+        // ====================== REPORTS ======================
+        function renderReports() {
+            const container = document.getElementById('revenue-list');
+            container.innerHTML = `
+                <li class="list-group-item d-flex justify-content-between"><span>Cardiology</span><span class="text-success fw-bold">₹4,85,000</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>Orthopedics</span><span class="text-success fw-bold">₹3,20,000</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>Pediatrics</span><span class="text-success fw-bold">₹1,95,000</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>Neurology</span><span class="text-success fw-bold">₹2,80,000</span></li>
+                <li class="list-group-item d-flex justify-content-between border-0"><span class="fw-bold">Total Revenue</span><span class="fw-bold text-primary">₹12,80,000</span></li>`;
+        }
+        
+        // ====================== INITIALIZE EVERYTHING ======================
+        function initializeSystem() {
+            // Set current date
+            document.getElementById('current-date').innerHTML = `
+                <i class="bi bi-calendar3 me-1"></i> ${formatDate()}`;
+            
+            // Populate billing patient select
+            const patientSelect = document.getElementById('billing-patient-select');
+            patients.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = `${p.name} (#${p.id})`;
+                patientSelect.appendChild(opt);
+            });
+            
+            // Render initial dashboard
+            renderDashboardAppointments();
+            
+            // Render services in billing
+            renderServicesList();
+            
+            // Make sure first nav is active
+            console.log('%c✅ MediManage Hospital Management System loaded successfully!', 'color:#0d6efd; font-size:18px; font-weight:bold');
+            console.log('All modules are fully functional with internal data persistence (in-memory).');
+        }
+        
+        // Load everything when page is ready
+        window.onload = initializeSystem;
+    </script>
+</body>
+</html>
